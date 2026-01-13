@@ -28,6 +28,18 @@ export default defineConfig({
             name: "webkit",
             use: { ...devices["Desktop Safari"] },
         },
+        {
+            name: 'chromiumM',
+            use: {
+                ...devices['Galaxy S24'],
+            },
+        },
+        {
+            name: 'safariM',
+            use: {
+                ...devices['iPhone 15 Pro Max'],
+            },
+        },
     ],
     reporter: [
         ['list'],

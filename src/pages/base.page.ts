@@ -10,6 +10,7 @@ export class BasePage {
     protected readonly page: Page;
     readonly logoImg: Locator;
     readonly shoppingCartButton: Locator;
+    readonly navBarButton: Locator;
     readonly headerNavBar: Locator;
     readonly newArrivalsMenuItem: Locator;
     readonly luggageMenuItem: Locator;
@@ -52,6 +53,7 @@ export class BasePage {
         this.page = page;
         this.logoImg = page.locator('//div[contains(@class,"main-logo-wrapper")]');
         this.shoppingCartButton = page.locator('//div[@id="shopping_cart_container"]');
+        this.navBarButton = page.locator(`.navbar-toggler`)
         this.headerNavBar = page.locator('//div[contains(@class,"header-content")]//ul[@class="nav navbar-nav"]');
         this.newArrivalsMenuItem = this.headerNavBar.locator(`xpath=.//a[normalize-space(text())="${t.menuItem('newarrivals')}"]`);
         this.luggageMenuItem = this.headerNavBar.locator(`xpath=.//a[normalize-space(text())="${t.menuItem('luggage')}"]`);
@@ -201,6 +203,8 @@ export class BasePage {
      */
     async clickMenuItem(menuItemKey: keyof Translations['menuItem'], description?: string): Promise<void> {
         const menuItemText = t.menuItem(menuItemKey);
+        const targetBtn = this.page.locator(`//li[@role="button"]`)
+
         let menuItemLocator = this.headerNavBar.locator(`xpath=.//a[normalize-space(text())="${menuItemText}"]`);
 
         if (process.env.LOCALE == "kr") {
@@ -211,8 +215,9 @@ export class BasePage {
             console.log(`Click menu: ${description} (${menuItemText})`);
         }
 
-        await menuItemLocator.scrollIntoViewIfNeeded();
-        await menuItemLocator.click();
+        await this.click(this.navBarButton, "Click on navBav icon")
+        await this.click(menuItemLocator, "Click on menu item")
+        await this.click(targetBtn, "Click on menu button")
 
         await PageUtils.waitForDomAvailable(this.page);
     }
@@ -619,6 +624,14 @@ export class BasePage {
     async assertVisible(locator: Locator, description?: string) {
         await step(description || "Assert element visible", async () => {
             await expect(locator).toBeVisible({
+                timeout: 10000
+            });
+        });
+    }
+
+    async assertEnabled(locator: Locator, description?: string) {
+        await step(description || "Assert element enabled", async () => {
+            await expect(locator).toBeEnabled({
                 timeout: 10000
             });
         });

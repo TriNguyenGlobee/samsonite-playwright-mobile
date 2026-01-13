@@ -36,8 +36,7 @@ Automation supports **multi-locale execution**, configurable via `LOCALE` variab
 
 | Locale | Environment | Status | Notes |
 |------|------------|--------|------|
-| SG | dev / stg | Active | Full sanity |
-| JP | dev / stg | Active | Full sanity |
+| US | dev / stg | Active | Full sanity |
 
 ---
 
@@ -78,18 +77,13 @@ Automation supports **multi-locale execution**, configurable via `LOCALE` variab
 
 > ⚠️ BV automation depends on external service data and may vary between environments.
 
-
-### 4.5 Checkout / payment
-- Guest checkout
-- Payment with Visacard
-- Fill/edit payment information
-
 ---
 
 ## 5. Out of Scope
 
 The following are **not covered** in Sanity Automation:
 - Full regression flows
+- Checkout / payment
 - Backend or API testing
 - Performance / load testing
 - Visual comparison
