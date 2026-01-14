@@ -1,6 +1,5 @@
 import { test, expect } from "../../../src/fixtures/test-fixture"
-import { t, clickUntil, PageUtils, delay } from "../../../utils/helpers/helpers";
-import { NewArrivalsPage } from "../../../src/pages/delivery/productlistingpage/newarrivals/newarrivals.page";
+import { t, PageUtils, delay } from "../../../utils/helpers/helpers";
 import { createHomePage } from "../../../src/factories/home.factory";
 import { createMinicartPage } from "../../../src/factories/minicart.factory";
 import { createCartPage } from "../../../src/factories/cart.factory";
@@ -10,20 +9,21 @@ import { CheckoutPage } from "../../../src/pages/implementing/checkout/checkout.
 import { loadTestData } from "../../../utils/data";
 import { Config } from "../../../config/env.config";
 import { screenshotAndAttach } from "../../../utils/helpers/helpers";
+import { createLuggagePage } from "../../../src/factories/productlistingpage/luggage.factory";
 
 test.describe("Guest-checkout", async () => {
     test.beforeEach(async ({ basicAuthPage }) => {
-        const newarrivalspage = new NewArrivalsPage(basicAuthPage)
+        const luggagepage = createLuggagePage(basicAuthPage)
         const homepage = createHomePage(basicAuthPage)
         const cartpage = createCartPage(basicAuthPage)
         const minicartpage = createMinicartPage(basicAuthPage)
 
-        await step('Go to New Arrivals', async () => {
-            await homepage.clickMenuItem('luggage')
-            await newarrivalspage.logoImg.hover()
+        await step('Go to New Arrivals PLP', async () => {
+            await homepage.clickMenuItem('newarrivals')
+            await luggagepage.logoImg.hover()
 
             await step('Click on In-stock checkbox', async () => {
-                await homepage.clickCheckbox(basicAuthPage, `${t.homepage('in-stock')}`)
+                await luggagepage.selectPLPFilter(basicAuthPage, true)
             })
         })
 
@@ -35,15 +35,8 @@ test.describe("Guest-checkout", async () => {
         })
 
         await step('Go to checkout login page', async () => {
-            await clickUntil(basicAuthPage, homepage.cartIcon, minicartpage.minicartRender, 'visible', {
-                delayMs: 500,
-                maxTries: 3,
-                timeoutMs: 3000
-            })
-
-            await minicartpage.click(minicartpage.checkoutButton,
-                "Click on Checkout button"
-            )
+            await minicartpage.click(homepage.cartIcon, "Click on Cart Icon")
+            await minicartpage.click(minicartpage.checkoutButton, "Click on Checkout button")
         })
     })
 
@@ -131,16 +124,19 @@ test.describe("Guest-checkout", async () => {
 
         await step("Click payment continue button", async () => {
             await checkoutpage.click(checkoutpage.paymentcontinueBtn, "Click on payment continue button")
+            await delay(3000)
+            await PageUtils.waitForPageLoad(basicAuthPage)
         })
 
-        await step("Verify - 5. Step 3 is done - Place Order button shows", async () => {
+        await step("Verify - 5. Step 3 is done - Place Order button enable", async () => {
             await checkoutpage.assertEqual(await checkoutpage.isCheckoutStepDone("Payment"), true,
                 "Assert current step 3 status is Done: true"
             )
 
-            await checkoutloginpage.assertVisible(checkoutpage.placeOrderBtn, "Assert place order button visbile")
-
-            await screenshotAndAttach(basicAuthPage, './screenshots/Guest-checkout', '05 - Place Order');
+            await checkoutpage.assertEnabled(checkoutpage.placeOrderBtn, "Assert place order button enable")
+            await checkoutpage.waitFor(checkoutpage.placeOrderBtn)
+            await delay(1000)
+            await screenshotAndAttach(basicAuthPage, './screenshots/Guest-checkout', '05 - Place Order enable');
         })
 
         await step("Click place order button", async () => {
@@ -162,7 +158,7 @@ test.describe("Logged-checkout", async () => {
     let cartPageURL = `${Config.baseURL}cart`
 
     test.beforeEach(async ({ loggedInPage }) => {
-        const newarrivalspage = new NewArrivalsPage(loggedInPage)
+        const luggagepage = createLuggagePage(loggedInPage)
         const homepage = createHomePage(loggedInPage)
         const cartpage = createCartPage(loggedInPage)
         const minicartpage = createMinicartPage(loggedInPage)
@@ -185,12 +181,12 @@ test.describe("Logged-checkout", async () => {
             })
         }
 
-        await step('Go to New Arrivals', async () => {
-            await homepage.clickMenuItem('luggage')
-            await newarrivalspage.logoImg.hover()
+        await step('Go to New Arrivals PLP', async () => {
+            await homepage.clickMenuItem('newarrivals')
+            await luggagepage.logoImg.hover()
 
             await step('Click on In-stock checkbox', async () => {
-                await homepage.clickCheckbox(loggedInPage, `${t.homepage('in-stock')}`)
+                await luggagepage.selectPLPFilter(loggedInPage, true)
             })
         })
 
@@ -201,16 +197,9 @@ test.describe("Logged-checkout", async () => {
             ]);
         })
 
-        await step('Go to checkout page', async () => {
-            await clickUntil(loggedInPage, homepage.cartIcon, minicartpage.minicartRender, 'visible', {
-                delayMs: 500,
-                maxTries: 3,
-                timeoutMs: 3000
-            })
-
-            await minicartpage.click(minicartpage.checkoutButton,
-                "Click on Checkout button"
-            )
+        await step('Go to checkout login page', async () => {
+            await minicartpage.click(homepage.cartIcon, "Click on Cart Icon")
+            await minicartpage.click(minicartpage.checkoutButton, "Click on Checkout button")
         })
     })
 
@@ -313,17 +302,17 @@ test.describe("Logged-checkout", async () => {
 
 test.describe("Guest-methods-checkout", async () => {
     test.beforeEach(async ({ basicAuthPage }) => {
-        const newarrivalspage = new NewArrivalsPage(basicAuthPage)
+        const luggagepage = createLuggagePage(basicAuthPage)
         const homepage = createHomePage(basicAuthPage)
         const cartpage = createCartPage(basicAuthPage)
         const minicartpage = createMinicartPage(basicAuthPage)
 
-        await step('Go to New Arrivals', async () => {
-            await homepage.clickMenuItem('luggage')
-            await newarrivalspage.logoImg.hover()
+        await step('Go to New Arrivals PLP', async () => {
+            await homepage.clickMenuItem('newarrivals')
+            await luggagepage.logoImg.hover()
 
             await step('Click on In-stock checkbox', async () => {
-                await homepage.clickCheckbox(basicAuthPage, `${t.homepage('in-stock')}`)
+                await luggagepage.selectPLPFilter(basicAuthPage, true)
             })
         })
 
@@ -335,15 +324,8 @@ test.describe("Guest-methods-checkout", async () => {
         })
 
         await step('Go to checkout login page', async () => {
-            await clickUntil(basicAuthPage, homepage.cartIcon, minicartpage.minicartRender, 'visible', {
-                delayMs: 500,
-                maxTries: 3,
-                timeoutMs: 3000
-            })
-
-            await minicartpage.click(minicartpage.checkoutButton,
-                "Click on Checkout button"
-            )
+            await minicartpage.click(homepage.cartIcon, "Click on Cart Icon")
+            await minicartpage.click(minicartpage.checkoutButton, "Click on Checkout button")
         })
     })
 
@@ -404,11 +386,13 @@ test.describe("Guest-methods-checkout", async () => {
 
             await checkoutloginpage.assertVisible(checkoutpage.visaIcon, "Assert payment method section visbile")
 
+            await delay(2000)
             await screenshotAndAttach(basicAuthPage, './screenshots/Guest-methods-checkout', '03 - Payment methods section');
         })
 
         await step("Select GPay payment method", async () => {
             await checkoutpage.click(checkoutpage.googlepayIcon, "Select GPay payment method")
+            await delay(2000)
         })
 
         await step("Verify - 4. GPay payment method is selected - GPay button shows", async () => {
@@ -420,13 +404,13 @@ test.describe("Guest-methods-checkout", async () => {
 
             await checkoutloginpage.assertEnabled(checkoutpage.gpaybutton, "Assert GPay button is enabled")
 
-            await delay(1000)
+            await delay(2000)
             await screenshotAndAttach(basicAuthPage, './screenshots/Guest-methods-checkout', '04 - GPay button');
         })
 
         await step("Select atome payment method", async () => {
-            await delay(1000)
             await checkoutpage.click(checkoutpage.atomeIcon, "Select atome payment method")
+            await delay(2000)
         })
 
         await step("Verify - 5. Atome payment method is selected - Continue button shows", async () => {
@@ -438,12 +422,12 @@ test.describe("Guest-methods-checkout", async () => {
 
             await checkoutloginpage.assertEnabled(checkoutpage.paymentcontinueBtn, "Assert Payment continue button is enabled")
 
-            await delay(1000)
+            await delay(2000)
             await screenshotAndAttach(basicAuthPage, './screenshots/Guest-methods-checkout', '05 - Payment continue button');
         })
 
         await step("Click payment continue button", async () => {
-            await delay(1000)
+            await delay(2000)
             await checkoutpage.click(checkoutpage.paymentcontinueBtn, "Click on payment continue button")
         })
 

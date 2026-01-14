@@ -24,6 +24,7 @@ export abstract class CartPage extends BasePage {
     readonly removeGiftServiceButton: Locator;
     readonly selectAddonItenModal: Locator;
     readonly selectAddonItenModalBtn: Locator;
+    readonly minicartCloseButton: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -47,6 +48,7 @@ export abstract class CartPage extends BasePage {
         this.removeGiftServiceButton = this.prodGiftRow.locator(`xpath=.//button[contains(@class,"remove-gift")]`)
         this.selectAddonItenModal = page.locator(`//div[@class="modal-content" and .//span[text()="選擇加價購商品"]]`)
         this.selectAddonItenModalBtn = this.selectAddonItenModal.locator(`xpath=.//button[@data-dismiss="modal"]`)
+        this.minicartCloseButton = page.locator(`.close-minicart`)
     }
 
     // =========================
@@ -95,7 +97,7 @@ export abstract class CartPage extends BasePage {
 
         for (const i of indices) {
             await PageUtils.waitForPageLoad(this.page)
-            
+
             const addButton = this.page.locator(`(//div[contains(@class,"product-tile")]//button[normalize-space(text())="${t.homepage('addtocart')}"])[${i}]`);
 
             await addButton.scrollIntoViewIfNeeded()
@@ -103,7 +105,7 @@ export abstract class CartPage extends BasePage {
             await delay(300)
 
             await this.click(addButton, `Add product at index ${i} to cart`)
-            
+
             await handlePwpModalIfPresent(this.page);
 
             await expect(this.minicartRender).toBeVisible({ timeout: 10000 })
@@ -146,7 +148,7 @@ export abstract class CartPage extends BasePage {
 
                         await expect(this.minicartRender).toBeVisible({ timeout: 10000 })
 
-                        await this.hover(addButton)
+                        await this.click(this.minicartCloseButton)
 
                         await this.minicartRender.waitFor({ state: 'hidden', timeout: 10000 });
 
@@ -258,7 +260,7 @@ export abstract class CartPage extends BasePage {
 
     async getNumberOfProducts(): Promise<number> {
         await PageUtils.waitForDomAvailable(this.page)
-        
+
         const prod = this.page.locator(`(//div[contains(@class,"cart-page")]//div[contains(@class,"card product-info")])`)
 
         return (await prod.count())

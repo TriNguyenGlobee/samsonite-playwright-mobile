@@ -8,7 +8,9 @@
     "addtocart": "Add to Cart",
     "in-stock": "In-stock",
     "notifyme": "Notify me",
-    "out-of-stock": "No results available for this filter. Click Reset All to try again."
+    "out-of-stock": "No results available for this filter. Click Reset All to try again.",
+    "showfilters": "Show Filters",
+    "seeresult": "See results"
   },
   "loginpage": {
     "title": "Sign In To Your Account | Samsonite Singapore",

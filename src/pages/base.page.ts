@@ -1,7 +1,10 @@
 import { Page, Locator, expect } from "@playwright/test";
 import { step } from "allure-js-commons";
 import { Translations } from "../../config/i18n.config";
-import { t, extractNumber, PageUtils, delay, splitString, escapeXPathText, isSorted, selectDropdownOption, scrollToTop, lazyLoad, scrollDownUntilVisible } from "../../utils/helpers/helpers";
+import {
+    t, extractNumber, PageUtils, delay, splitString, escapeXPathText, isSorted, selectDropdownOption, scrollToTop, lazyLoad, scrollDownUntilVisible,
+    getFirstVisibleLocator
+} from "../../utils/helpers/helpers";
 import { loadTestData } from "../../utils/data";
 
 type RightNavbarItem = 'search' | 'wishlist' | 'login' | 'location' | 'cart' | 'news';
@@ -46,6 +49,8 @@ export class BasePage {
     readonly decimalRatingPoint: Locator
     readonly plpProductSizeDropdown: Locator;
     readonly plpProductSizeOption: Locator;
+    readonly showFiltersButton: Locator;
+    readonly seeResultButon: Locator;
 
     protected testData: ReturnType<typeof loadTestData>;
 
@@ -89,6 +94,8 @@ export class BasePage {
         this.decimalRatingPoint = this.prodItem.locator(`xpath=.//span[@class="bv-rating-decimal"]`);
         this.plpProductSizeDropdown = this.prodItem.locator(`xpath=///div[@data-attr="productSize"]`);
         this.plpProductSizeOption = this.plpProductSizeDropdown.locator(`xpath=.//div[@class="variant-item "]`);
+        this.showFiltersButton = page.locator(`//button[span[text()="${t.homepage('showfilters')}"]]`)
+        this.seeResultButon = page.locator(`//button[text()="${t.homepage('seeresult')}"]`)
 
         this.testData = loadTestData();
     }
@@ -143,7 +150,7 @@ export class BasePage {
             try {
                 await locator.waitFor({ state: 'visible', timeout })
                 await this.type(locator, text)
-            } catch {}
+            } catch { }
         })
     }
 
@@ -316,16 +323,17 @@ export class BasePage {
     async goToLoginRegisterPage(): Promise<void> {
         await step("Go to Login/Register Page", async () => {
             const loginRegisterLink = this.page.locator(
-                `//div[contains(@class,"right navbar-header")]//a[normalize-space(text())="${t.homepage('loginRegister')}"]`
+                `//span[normalize-space(text())="${t.homepage('loginRegister')}"]`
             );
 
-            await step("Hover over Login/Register icon", async () => {
-                await this.loginIcon.hover();
-            });
+            await this.click(this.navBarButton, "Click on navBar button")
+            await delay(2000)
+
+            const targetLink = await getFirstVisibleLocator(loginRegisterLink)
 
             await step("Click on 'Login/Register' link", async () => {
-                await loginRegisterLink.waitFor({ state: 'visible' });
-                await loginRegisterLink.click();
+                await targetLink.waitFor({ state: 'visible' });
+                await targetLink.click();
             });
         });
     }
@@ -399,80 +407,73 @@ export class BasePage {
                 `xpath=(//label[normalize-space(.)="${labelText}" or .//span[normalize-space(text())="${labelText}"]] | //a[normalize-space(.)="${labelText}" or .//span[normalize-space(text())="${labelText}"]] | //label[contains(., "${labelText}")])`
             );
 
-            let target = labelLocator.last();
-
-            if (await labelLocator.first().isVisible()) {
-                target = labelLocator.first();
-            }
+            const target = await getFirstVisibleLocator(labelLocator)
 
             await PageUtils.waitForPageLoad(page)
-            await target.scrollIntoViewIfNeeded();
-
-            await Promise.all([
-                target.click({ position: { x: 7, y: 7 } }),
-                this.underlay.waitFor({ state: 'hidden', timeout: 20000 })
-            ]);
-            await delay(5000);
-
-            await PageUtils.waitForPageLoad(page)
-            await PageUtils.waitForDomAvailable(page)
-
-            await delay(2000)
-
-            await this.underlay.waitFor({ state: 'hidden', timeout: 20000 })
-
-            await delay(5000);
+            await target.click({ position: { x: 7, y: 7 } })
         });
     }
 
-    async selectPLPFilter(
-        page: Page,
-        menupath: string,
-        description?: string
-    ): Promise<void> {
+    async selectPLPFilter(page: Page, instock: boolean = false, menupath?: string, description?: string): Promise<void> {
         await step(description || `Select filter on product listing page`, async () => {
-            const rs: SplitResult = splitString(menupath, "->");
-            const pathArray: string[] = rs.parts;
-            const pathLength: number = rs.count;
 
-            if (pathLength != 2) {
-                throw new Error(`Invalid menupath: ${menupath}. Only supports 2 levels.`);
-            }
-
-            const menu1 = pathArray[0].trim();
-            const menu2 = pathArray[1].trim();
-            const escapedMenu1 = escapeXPathText(menu1!);
-            const escapedMenu2 = escapeXPathText(menu2!);
-
-            const menu1Locator = page.locator(`//div[contains(@class,"filter-wrapper")]//div[normalize-space(text())=${escapedMenu1}]`);
-            /*
-            await menu1Locator.first().evaluate((el) => {
-                el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-            });*/
-
-            await this.hoverByMouse(menu1Locator.first(), `Hover on filter menu: ${menu1}`)
-
+            await this.click(this.showFiltersButton, "Click on show filters")
             await delay(1000)
 
-            const menu2Locator = page.locator(`//div[contains(@class,"filter-wrapper")]//div[normalize-space(text())=${escapedMenu1}]//following-sibling::div//ul//li//a//span[normalize-space(text())=${escapedMenu2} or img[@alt=${escapedMenu2}]]`);
-            await menu2Locator.click({ position: { x: 40, y: 15 } });
+            if (instock) {
+                await this.clickCheckbox(page, `${t.homepage('in-stock')}`, "Click in-stock checkbox")
+            }
 
-            await PageUtils.waitForDomAvailable(page);
+            if (menupath) {
+                const rs: SplitResult = splitString(menupath, "->");
+                const pathArray: string[] = rs.parts;
+                const pathLength: number = rs.count;
 
-            await delay(2000)
+                if (pathLength != 2) {
+                    throw new Error(`Invalid menupath: ${menupath}. Only supports 2 levels.`);
+                }
 
-            await lazyLoad(page)
+                const menu1 = pathArray[0].trim();
+                const menu2 = pathArray[1].trim();
+                const escapedMenu1 = escapeXPathText(menu1!);
+                const escapedMenu2 = escapeXPathText(menu2!);
+
+                const menu1Locator = page.locator(`//div[contains(@class,"filter-wrapper")]//div[normalize-space(text())=${escapedMenu1}]`);
+
+                await this.hoverByMouse(menu1Locator.first(), `Hover on filter menu: ${menu1}`)
+
+                await delay(1000)
+
+                const menu2Locator = page.locator(`//div[contains(@class,"filter-wrapper")]//div[normalize-space(text())=${escapedMenu1}]//following-sibling::div//ul//li//a//span[normalize-space(text())=${escapedMenu2} or img[@alt=${escapedMenu2}]]`);
+                await menu2Locator.click({ position: { x: 40, y: 15 } });
+
+                await PageUtils.waitForDomAvailable(page);
+
+                await delay(2000)
+
+                await lazyLoad(page)
+
+                await delay(5000);
+
+                await PageUtils.waitForPageLoad(page)
+                await PageUtils.waitForDomAvailable(page)
+
+                await delay(2000)
+
+                await this.underlay.waitFor({ state: 'hidden', timeout: 20000 })
+
+                await delay(2000)
+            }
+
+            const seeResultsbtn = await getFirstVisibleLocator(this.seeResultButon)
+            await this.click(seeResultsbtn, "Click See Results button")
 
             await delay(5000);
-
             await PageUtils.waitForPageLoad(page)
             await PageUtils.waitForDomAvailable(page)
-
             await delay(2000)
-
             await this.underlay.waitFor({ state: 'hidden', timeout: 20000 })
-
-            await delay(2000)
+            await delay(5000);
         })
     }
 

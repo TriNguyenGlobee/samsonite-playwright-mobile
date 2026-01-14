@@ -423,6 +423,38 @@ export async function waitForHasBefore(
   return false;
 }
 
+/**
+ * Return the fist visible locator
+ * @param locator 
+ * @param timeout 
+ * @returns 
+ */
+export async function getFirstVisibleLocator(locator: Locator, timeout = 3000): Promise<Locator> {
+  const count = await locator.count();
+
+  if (count === 0) {
+    throw new Error('No element found for given locator');
+  }
+
+  if (count === 1) {
+    return locator.first();
+  }
+
+  for (let i = 0; i < count; i++) {
+    const item = locator.nth(i);
+
+    try {
+      if (await item.isVisible({ timeout })) {
+        return item;
+      }
+    } catch {
+    }
+  }
+
+  throw new Error(
+    `Found ${count} elements but none of them are visible`
+  );
+}
 
 /**
  * **************************************************************************

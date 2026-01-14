@@ -10,6 +10,7 @@ export abstract class MinicartPage extends BasePage {
     readonly exploreByCategoryText: Locator;
     readonly footerCategoryItem: Locator;
     readonly minicartRender: Locator;
+    readonly minicartCloseButton: Locator;
     readonly viewCartButton: Locator;
     readonly checkoutButton: Locator;
     readonly amazonePayButton: Locator;
@@ -27,6 +28,7 @@ export abstract class MinicartPage extends BasePage {
         this.exploreByCategoryText = this.minicartModal.locator(`xpath=.//span[@class="minicart-empty-footer-title"]`)
         this.footerCategoryItem = this.minicartModal.locator(`xpath=.//li[@class="minicart-empty-footer-item"]`)
         this.minicartRender = page.locator('//div[@class="minicart-container minicart-slide-down"]')
+        this.minicartCloseButton = page.locator(`.close-minicart`)
         this.viewCartButton = page.locator(`//div[@class="minicart-footer"]//a[normalize-space(text())="${t.minicart('viewcartbutton')}"]`)
         this.checkoutButton = page.locator(`//div[@class="minicart-footer"]//a[normalize-space(text())="${t.minicart('checkoutbutton')}"]`)
         this.amazonePayButton = page.locator('div.amazon-pay-onetime-button').locator('div.amazonpay-button-view1');

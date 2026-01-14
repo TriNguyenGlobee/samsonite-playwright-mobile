@@ -68,7 +68,7 @@ export class CheckoutPage extends BasePage {
         this.atomeIcon = page.locator(`//li[@data-method-id="ATOME_PAYMENT"]//a`)
         this.googlepayIcon = page.locator(`//li[@data-method-id="DW_GOOGLE_PAY"]//a`)
         this.gpaybutton = page.locator(`#gpay-button-online-api-id`)
-        this.placeOrderBtn = page.locator('//div[contains(@class,"page-checkout")]//div[contains(@class,"mini-order-summary")]//button[@value="place-order"]');
+        this.placeOrderBtn = page.locator('//div[contains(@class,"page-checkout")]//div[@class="row order-summary"]//button[@value="place-order"]');
         this.paypalCheckoutBtn = page.locator(`//div[.//span[normalize-space(text())="Checkout"] and @role="button"]`)
         this.orderSuccessTitle = this.page.locator('//h2[@class="order-thank-you-msg"]');
         this.cvvModalCVVTextbox = page.locator(`//div[label[normalize-space(text())="CVV"] and @class="security-code-input"]//input`)
